@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Lomito: tu perrito y quienes te quieren</title>
+<meta name="claude:search" content="Muestra interactiva en 3D de un patio con cachorros tiernos estilo juguete suave. Se elige entre seis razas, se gira el patio con el dedo, se consiente al perrito y se le dejan juguetes. Es el prototipo visual del juego Lomito.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--a:#ffffff;--b:#efe6dc;--ink:#47312a;--card:#fff;--hot:#f08a6c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--a:#4a4560;--b:#201d2c;--ink:#fff4ec;--card:#383349;color-scheme:dark}}
+:root[data-theme="dark"]{--a:#4a4560;--b:#201d2c;--ink:#fff4ec;--card:#383349;color-scheme:dark}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 35%,var(--a),var(--b));color:var(--ink);font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;text-align:center}
+h1{margin:8px 0 0;font-size:2rem;line-height:1.1}
+p{margin:0 12px;font-weight:600}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden}
+canvas{display:block;touch-action:none}
+footer{padding:6px 10px 12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+button{font:600 1rem 'Baloo 2',ui-rounded,system-ui,sans-serif;border:0;border-radius:99px;padding:6px 14px;background:var(--card);color:var(--ink);box-shadow:0 2px 0 #0002;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.act{flex:1;max-width:180px;font-size:1.2rem;padding:10px;background:var(--hot);color:#2d130c}
+.heart{position:absolute;top:45%;color:var(--hot);font-size:2rem;pointer-events:none;animation:up 1.4s ease-out both}
+@keyframes up{0%{opacity:0;transform:translateY(20px)}20%{opacity:1}100%{opacity:0;transform:translateY(-110px)}}
+.act{background:linear-gradient(#ffa386,#ee7d5e);box-shadow:0 5px 0 #c35a40,0 10px 18px #0002}
+button{transition:transform .12s}button:active{transform:translateY(3px) scale(.95)}
+dialog{margin:auto auto 8px;border:0;border-radius:24px;background:var(--card);color:var(--ink);width:min(92vw,380px);max-height:88vh;text-align:center}dialog::backdrop{background:#0004}dialog button{display:block;width:100%;margin-top:8px;background:var(--b)}dialog .row button{width:auto}input,textarea{box-sizing:border-box;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:2px solid var(--b);font:inherit}#chip{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;background:var(--card);padding:4px 12px;border-radius:99px;font-weight:800}.cafe{display:block;margin-top:10px;color:var(--ink);font-size:.9rem}.big{font-size:1.6rem;letter-spacing:2px;user-select:all}[hidden]{display:none!important}
+</style>
+<body>
+<h1>Lomito</h1>
+<p id="msg">Cargando el patio…</p>
+<div id="stage"></div>
+<footer>
+<div class="row" id="breeds"></div>
+<div class="row"><button class="act" id="pet">Consentir</button><button class="act" id="gift">Regalar</button></div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="perros.js"></script>
+<script>
+const $=i=>document.getElementById(i),stage=$('stage');
+try{
+const T=THREE,C=h=>new T.Color(h).convertSRGBToLinear(),M={};
+const mat=(h,r=.85)=>M[h+'|'+r]||(M[h+'|'+r]=new T.MeshStandardMaterial({color:C(h),roughness:r}));
+const fur=new T.MeshStandardMaterial({vertexColors:true,roughness:.93}),glint=new T.MeshBasicMaterial({color:0xffffff});
+function add(p,geo,m,pos=[0,0,0],sc){const o=new T.Mesh(geo,m);o.position.set(...pos);if(sc)o.scale.set(...sc);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+const sph=new T.SphereGeometry(1,28,20),ball=(p,h,pos,sc,r)=>add(p,sph,mat(h,r),pos,sc);
+const len=(a,b,c)=>Math.sqrt(a*a+b*b+c*c);
+const E=(c,r)=>(x,y,z)=>{const a=(x-c[0])/r[0],b=(y-c[1])/r[1],d=(z-c[2])/r[2],k=len(a,b,d),l=len(a/r[0],b/r[1],d/r[2]);return l?k*(k-1)/l:-r[0]};
+const K=(a,b,r,s)=>{const i=b[0]-a[0],j=b[1]-a[1],k=b[2]-a[2],L=i*i+j*j+k*k;return(x,y,z)=>{const u=x-a[0],v=y-a[1],w=z-a[2],h=Math.max(0,Math.min(1,(u*i+v*j+w*k)/L));return len(u-i*h,v-j*h,w-k*h)-r-(s-r)*h}};
+const RB=(s,r)=>(x,y,z)=>{const a=Math.abs(x)-s[0]+r,b=Math.abs(y)-s[1]+r,c=Math.abs(z)-s[2]+r;return len(Math.max(a,0),Math.max(b,0),Math.max(c,0))+Math.min(Math.max(a,b,c),0)-r};
+const ED=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+
+// Malla suave: une formas como plastilina y pinta las manchas encima
+function solid(fs,k,base,pts,bx,st){
+const f=(x,y,z)=>{let d=9;for(const s of fs){const e=s(x,y,z),h=Math.max(k-Math.abs(d-e),0)/k;d=Math.min(d,e)-h*h*k/4}return d};
+const [X,Y,Z]=[0,1,2].map(q=>Math.ceil((bx[q+3]-bx[q])/st)+1),S=[1,X,X*Y];
+const v=new Float32Array(X*Y*Z),id=new Int32Array(X*Y*Z),o=[];
+for(let i=0,z=0;z<Z;z++)for(let y=0;y<Y;y++)for(let x=0;x<X;x++)v[i++]=f(bx[0]+x*st,bx[1]+y*st,bx[2]+z*st);
+const pos=[],nor=[],col=[],ix=[],bc=C(base),pc=pts.map(p=>[p[0],p[1],C(p[2])]),c=new T.Color();
+for(let z=0;z<Z-1;z++)for(let y=0;y<Y-1;y++)for(let x=0;x<X-1;x++){
+const p=x+X*(y+Y*z);let neg=0;
+for(let j=0;j<8;j++){o[j]=v[p+(j&1)+(j>>1&1)*X+(j>>2)*X*Y];if(o[j]<0)neg++}
+if(!neg||neg===8)continue;
+const s=[0,0,0];let n=0;
+for(const[a,b]of ED){if(o[a]<0===o[b]<0)continue;const t=o[a]/(o[a]-o[b]);for(let q=0;q<3;q++)s[q]+=(a>>q&1)+((b>>q&1)-(a>>q&1))*t;n++}
+const[a,b,d]=[x,y,z].map((g,q)=>bx[q]+(g+s[q]/n)*st),e=st/2;
+const gx=f(a+e,b,d)-f(a-e,b,d),gy=f(a,b+e,d)-f(a,b-e,d),gz=f(a,b,d+e)-f(a,b,d-e),L=len(gx,gy,gz)||1;
+id[p]=pos.length/3;pos.push(a,b,d);nor.push(gx/L,gy/L,gz/L);
+c.copy(bc);for(const[m,r,h]of pc){const t=len((a-m[0])/r[0],(b-m[1])/r[1],(d-m[2])/r[2]);if(t<1.1)c.lerp(h,Math.min(1,(1.1-t)*5))}
+c.multiplyScalar(.95+Math.random()*.1);col.push(c.r,c.g,c.b)}
+for(let z=1;z<Z-1;z++)for(let y=1;y<Y-1;y++)for(let x=1;x<X-1;x++){const p=x+X*(y+Y*z),A=v[p]<0;
+for(let q=0;q<3;q++){if(A===(v[p+S[q]]<0))continue;const u=S[(q+1)%3],w=S[(q+2)%3],a=id[p],b=id[p-u],d=id[p-u-w],e=id[p-w];
+if(A)ix.push(a,b,d,a,d,e);else ix.push(a,d,b,a,e,d)}}
+const g=new T.BufferGeometry();g.setIndex(ix);
+for(const[n,a]of[['position',pos],['normal',nor],['color',col]])g.setAttribute(n,new T.Float32BufferAttribute(a,3));
+const m=new T.Mesh(g,fur);m.castShadow=m.receiveShadow=true;return m}
+
+// Pelaje de peluche por capas
+const FC={};
+function plush(m,L,holes=[]){const P=m.geometry.attributes.position,k=new Float32Array(P.count);
+for(let i=0;i<P.count;i++){let q=1;for(const[x,y,z,r]of holes)q=Math.min(q,Math.max(0,(len(P.getX(i)-x,P.getY(i)-y,P.getZ(i)-z)-r)/.16));k[i]=q}
+m.geometry.setAttribute('fk',new T.BufferAttribute(k,1));
+for(const f of FC[L]||(FC[L]=[...Array(10)].map((_,i)=>{const h=(i+1)/10,f=new T.MeshStandardMaterial({vertexColors:true,roughness:1});
+f.onBeforeCompile=c=>{c.uniforms.uH={value:h};c.uniforms.uL={value:L};
+c.vertexShader='uniform float uH,uL;attribute float fk;varying vec3 vP;varying float vK;\n'+c.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vK=fk;transformed+=normal*uH*uL*fk;transformed.y-=uH*uH*uL*.5*fk;');
+c.fragmentShader='uniform float uH;varying vec3 vP;varying float vK;\n'+c.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vK<.15||fract(sin(dot(floor(vP*75.),vec3(12.9898,78.233,37.719)))*43758.5453)<uH*.9)discard;diffuseColor.rgb*=.88+.32*uH;');};return f}))){
+const o=new T.Mesh(m.geometry,f);o.receiveShadow=true;m.add(o)}return m}
+// nombre:[modelo,alto,giro,cola z,cola y,cuello y,tono del ladrido]
+const B={Salchicha:['salchicha',2.2,-.65,.15,.24,.4,470],Rottweiler:['rodwiller',2.55,0,.16,.27,.45,330],Husky:['husky',2.6,0,.22,.11,.46,420],Chihuahua:['chihuahua',2.35,0,.18,.33,.49,680],Bulldog:['bulldog_ingles',2.45,0,.15,.2,.45,270],Pug:['pug',2.4,0,.18,.3,.43,390]};
+const EY={"salchicha":[[-0.177,0.619,0.352,0.023,0.031,"#d25217"],[-0.02,0.634,0.43,0.031,0.034,"#d25116"]],"rodwiller":[[-0.12,0.721,0.386,0.044,0.043,"#140e13"],[0.125,0.721,0.384,0.044,0.043,"#120d11"]],"husky":[[-0.114,0.671,0.371,0.044,0.045,"#e1e0e0"],[0.118,0.671,0.37,0.044,0.045,"#e1dfe0"]],"chihuahua":[[-0.118,0.653,0.366,0.044,0.041,"#c79d81"],[0.118,0.653,0.365,0.044,0.041,"#c9a082"]],"bulldog_ingles":[[-0.12,0.736,0.395,0.044,0.045,"#c78d60"],[0.129,0.734,0.394,0.044,0.045,"#c18559"]],"pug":[[-0.125,0.743,0.39,0.052,0.054,"#5a3927"],[0.127,0.734,0.391,0.049,0.052,"#5f3e2a"]]};
+const TL=new T.TextureLoader(),tex=(u,c)=>{const t=TL.load(u);t.flipY=false;t.anisotropy=8;if(c)t.encoding=T.sRGBEncoding;return t};
+const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function build(n){const[k,H,yaw,zt,ty,ny,hz]=B[n],d=DATA[k],c=d.n,b=Uint8Array.from(atob(d.g),x=>x.charCodeAt(0)).buffer,geo=new T.BufferGeometry(),at=(n,a,z,norm)=>geo.setAttribute(n,new T.BufferAttribute(a,z,norm));
+at('position',Float32Array.from(new Uint16Array(b,0,c*3),(v,i)=>d.lo[i%3]+v/65535*(d.hi[i%3]-d.lo[i%3])),3);
+at('uv',new Uint16Array(b,c*6,c*2),2,true);
+geo.setIndex(new T.BufferAttribute(new Uint16Array(b,c*10,d.i),1));
+at('normal',Float32Array.from(new Int8Array(b,c*10+d.i*2,c*3),v=>v/127),3);
+geo.rotateY(yaw);geo.computeBoundingBox();const{min,max}=geo.boundingBox,h=max.y-min.y,L=max.z-min.z,z0=-L/2;
+geo.translate(-(min.x+max.x)/2,-min.y,-(min.z+max.z)/2);
+const P=geo.attributes.position,w=new Float32Array(c*2);
+for(let i=0;i<c;i++){const y=P.getY(i),q=(P.getZ(i)-z0)/L;w[i*2]=sm(zt,zt*.3,q)*sm(ty-.04,ty+.05,y);w[i*2+1]=sm(ny-.05,ny+.09,y)*sm(.32,.52,q)}
+at('w',w,2);
+const u={uT:{value:0},uH:{value:0},uP:{value:new T.Vector3(z0+L*zt,ny,0)}};
+const m=new T.MeshStandardMaterial({map:tex(d.c,1),roughness:.86});
+if(d.m){m.normalMap=tex(d.m);m.normalScale.set(1,-1)}
+m.onBeforeCompile=p=>{Object.assign(p.uniforms,u);
+p.vertexShader='attribute vec2 w;uniform float uT,uH;uniform vec3 uP;\nmat2 spin(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec2 o=vec2(0.,uP.x);transformed.xz=spin(uT*w.x)*(transformed.xz-o)+o;o=vec2(0.,uP.y);transformed.xy=spin(uH*w.y)*(transformed.xy-o)+o;');
+p.fragmentShader=p.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.rgb+=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)*vec3(.14,.13,.12);')};
+// Parpados: se pintan sobre el ojo con el color del pelaje de alrededor
+const E2=EY[k],fp=m.onBeforeCompile,uB={value:0},uS={value:.3};u.uB=uB;u.uS=uS;
+m.onBeforeCompile=p=>{fp(p);Object.assign(p.uniforms,{uB,uS,eP:{value:E2.map(e=>new T.Vector3(e[0],e[1],e[2]))},eR:{value:E2.map(e=>new T.Vector2(e[3],e[4]))},eC:{value:E2.map(e=>C(e[5]))}});
+p.vertexShader='varying vec3 vE;'+p.vertexShader.replace('void main() {','void main() {vE=position;');
+p.fragmentShader=`uniform vec3 eP[2],eC[2];uniform vec2 eR[2];uniform float uB,uS;varying vec3 vE;
+`+p.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+for(int i=0;i<2;i++){vec3 q=(vE-eP[i])/vec3(eR[i]*1.18,eR[i].x*2.2);float a=smoothstep(1.15,.92,length(q));
+if(a>0.&&uB>.02){float c=uS*q.x*q.x,up=mix(1.15,-.2,uB)+c,lo=mix(-1.15,-.2,uB)+c;
+float cov=max(smoothstep(up-.05,up+.05,q.y),smoothstep(lo+.05,lo-.05,q.y));
+diffuseColor.rgb=mix(diffuseColor.rgb,eC[i]*(.92+.12*smoothstep(-.2,1.,q.y)),a*cov);
+vec3 ln=dot(eC[i],vec3(.33))<.06?eC[i]*2.5+.03:eC[i]*.18;
+diffuseColor.rgb=mix(diffuseColor.rgb,ln,(1.-smoothstep(.07,.15,abs(q.y-up)))*smoothstep(.95,.75,abs(q.x))*a);}}`);};
+const mesh=new T.Mesh(geo,m),g=new T.Group();mesh.castShadow=mesh.receiveShadow=true;g.add(mesh);
+g.scale.setScalar(H/h);return{g,u,s:H/h,hz}}
+let AC;function woof(f){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();for(const d of[0,.17]){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.type='triangle';o.frequency.setValueAtTime(f*1.3,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+.12);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.15)}}catch(e){}}
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.1,100);
+const ren=new T.WebGLRenderer({antialias:true,alpha:true});
+ren.outputEncoding=T.sRGBEncoding;ren.setPixelRatio(Math.min(devicePixelRatio,1.75));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+stage.appendChild(ren.domElement);
+scene.add(new T.HemisphereLight(0xffffff,0xb9a58f,.66));
+const sun=new T.DirectionalLight(0xfff0e0,.74);sun.position.set(3,6,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.03;
+Object.assign(sun.shadow.camera,{left:-4.5,right:4.5,top:4.5,bottom:-4.5});scene.add(sun);
+const rim=new T.DirectionalLight(0xdfe8ff,.5);rim.position.set(-4,3,-3);scene.add(rim);
+const world=new T.Group();scene.add(world);
+add(world,new T.CylinderGeometry(3.2,3.2,.3,72),mat(0xcde2b6),[0,-.15,0]);
+add(world,new T.TorusGeometry(3.2,.15,16,96),mat(0xcde2b6),[0,-.15,0]).rotation.x=Math.PI/2;
+// Pasto
+const GN=5500,gr=new T.InstancedMesh(new T.ConeGeometry(.022,.13,3),new T.MeshStandardMaterial({roughness:1}),GN),ob=new T.Object3D(),rn=()=>Math.random()*.7-.35;
+for(let i=0;i<GN;i++){const a=i*2.39996,q=Math.sqrt((i+.5)/GN)*3.15;ob.position.set(Math.sin(a)*q,.03,Math.cos(a)*q);ob.rotation.set(rn(),i,rn());ob.scale.setScalar(.6+Math.random()*.6);ob.updateMatrix();gr.setMatrixAt(i,ob.matrix);gr.setColorAt(i,C(i%7?0xbcdb9a:0xd6ebb6))}
+gr.receiveShadow=true;world.add(gr);
+function bush(r,p){const g=new T.SphereGeometry(r,20,14),c=C(0x8dc273),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));plush(add(world,g,fur,p),.065)}
+const box=(s,r,h,pts=[],st=.05)=>solid([RB(s,r)],.01,h,pts,[...s.map(q=>-q-.1),...s.map(q=>q+.1)],st);
+const house=new T.Group();house.position.set(-1.6,0,-1.6);house.rotation.y=.6;world.add(house);
+const wall=box([.65,.52,.55],.16,0xf4cf9c);wall.position.y=.52;house.add(wall);
+add(house,new T.BoxGeometry(.75,.75,1.04),mat(0xf4cf9c),[0,1.04,0]).rotation.z=Math.PI/4;
+const slab=box([.6,.09,.7],.085,0xe98d7b,[],.04);
+for(const s of[-1,1]){const r=slab.clone();r.position.set(s*.38,1.27,0);r.rotation.z=-s*.63;house.add(r)}
+ball(house,0x7a4d3a,[0,.38,.55],[.27,.36,.04]);
+const post=new T.CylinderGeometry(.075,.075,.55,16);
+for(let i=0;i<9;i++){const a=1.75+i*.2,x=Math.sin(a)*2.9,z=Math.cos(a)*2.9;add(world,post,mat(0xfdf5ea),[x,.27,z]);ball(world,0xfdf5ea,[x,.55,z],[.075,.075,.075])}
+add(world,new T.TorusGeometry(2.9,.035,8,60,1.6),mat(0xfdf5ea),[0,.4,0]).rotation.set(Math.PI/2,0,-1.78);
+for(const[x,z]of[[2.45,.8],[-2.55,.7],[1.2,-2.45]])for(const[i,j,r]of[[0,0,.26],[.27,.08,.18],[-.25,.1,.16]])bush(r,[x+i,r*.7,z+j]);
+for(const[x,z,h]of[[2,1.9,0xfff4f0],[-1.8,2.1,0xf7a9bd],[2.6,-.5,0xf7a9bd],[-2.3,1.5,0xfff4f0]]){for(let i=0;i<5;i++)ball(world,h,[x+Math.sin(i*1.26)*.09,.07,z+Math.cos(i*1.26)*.09],[.075,.04,.075]);ball(world,0xffc94a,[x,.1,z],[.055,.045,.055])}
+
+const bone=solid([K([-.27,0,0],[.27,0,0],.085,.085),...[[-.3,.09],[-.3,-.09],[.3,.09],[.3,-.09]].map(([x,z])=>E([x,0,z],[.12,.12,.12]))],.07,0xfff0d6,[],[-.5,-.2,-.3,.5,.2,.3],.03);
+// Casita: tejas, tablas, marco y letrero
+const tile=box([.11,.03,.12],.029,0xdc705e,[],.022);
+for(const r of house.children.filter(c=>c.geometry===slab.geometry))for(let i=0;i<5;i++)for(let j=0;j<5;j++){const t=tile.clone();t.position.set(-.48+i*.24,.095+(i%2)*.01,-.55+j*.26+(i%2)*.05);r.add(t)}
+const plank=new T.BoxGeometry(.014,.9,.014);
+for(const x of[-.45,-.33,.33,.45])add(house,plank,mat(0xd5a266),[x,.52,.55]);
+for(const x of[-.65,.65])for(const z of[-.3,0,.3])add(house,plank,mat(0xd5a266),[x,.52,z]);
+add(house,new T.TorusGeometry(.3,.035,10,40),mat(0xfdf5ea),[0,.38,.565],[.95,1.25,1]);
+const sign=bone.clone();sign.position.set(0,.93,.6);sign.scale.setScalar(.42);house.add(sign);
+const present=box([.24,.21,.24],.07,0xb7a4f2,[[[0,0,0],[.055,9,9],0xffd66b],[[0,0,0],[9,9,.055],0xffd66b]],.025);
+const ring=(p,r,t,h,pos)=>add(p,new T.TorusGeometry(r,t,12,40),mat(h),pos).rotation.x=Math.PI/2;
+const cyl=(p,h,a,b,hh,y)=>add(p,new T.CylinderGeometry(a,b,hh,32),mat(h),[0,y,0]);
+const toys=[
+p=>{ball(p,0xff8576,[0,.27,0],[.27,.27,.27],.45);ring(p,.262,.03,0xfff6ee,[0,.27,0]);for(const a of[.9,-.9])add(p,new T.TorusGeometry(.268,.013,8,40),mat(0xfff6ee),[0,.27,0]).rotation.set(a,.6,0)},
+p=>{const o=bone.clone();o.position.y=.12;p.add(o)},
+p=>{cyl(p,0x93c9ee,.34,.28,.18,.09);ring(p,.33,.05,0x93c9ee,[0,.18,0]);for(let i=0;i<9;i++)ball(p,0xa8653a,[Math.sin(i*2.4)*i*.028,.19,Math.cos(i*2.4)*i*.028],[.08,.055,.08])},
+p=>{cyl(p,0xffc4d3,.3,.3,.26,.13);ring(p,.27,.06,0xfff5f7,[0,.26,0]);cyl(p,0xfff5f7,.27,.27,.04,.27);cyl(p,0x93c9ee,.03,.03,.2,.39);ball(p,0xffb233,[0,.55,0],[.045,.08,.045])},
+p=>{const o=present.clone();o.position.y=.21;p.add(o);for(const s of[-1,1])ball(p,0xffd66b,[s*.09,.45,0],[.1,.06,.065])}];
+const gifts=[];let count=0,dog,happy=0;
+const note=()=>{if($('msg').textContent.startsWith('Prep'))$('msg').textContent='Toca a tu perrito'},old=()=>$('msg').textContent=count+' regalos. Gira el patio y toca a tu perrito';
+function gift(k){if(gifts.length>=15)world.remove(gifts.shift());const t=new T.Group();toys[k](t);
+let a=.6+count*2.4;if(Math.abs(a%(2*Math.PI)-3.93)<.5)a+=1;const d=1.95+(count%3)*.3;
+t.position.set(Math.sin(a)*d,3.5,Math.cos(a)*d);t.rotation.y=a;t.userData.v=0;world.add(t);gifts.push(t);count++;note()}
+
+const list=$('breeds'),cache={};
+function pick(n){for(const b of list.children)b.setAttribute('aria-pressed',b.textContent===n);$('msg').textContent='Preparando a tu perrito…';
+setTimeout(()=>{if(dog)world.remove(dog.g);dog=cache[n]||(cache[n]=build(n));world.add(dog.g);note()},40)}
+for(const n in B){const b=document.createElement('button');b.textContent=n;b.onclick=()=>pick(n);list.appendChild(b)}
+window.L={pick,pet,woof,floor(a){gifts.splice(0).forEach(o=>world.remove(o));count=0;[...a].reverse().forEach(gift)},shot(){ren.render(scene,camera);return ren.domElement}};pick('Husky');
+function pet(){if(dog)woof(dog.hz);happy=1.6;for(let i=0;i<6;i++){const h=document.createElement('span');h.className='heart';h.textContent='♥';h.style.left=30+Math.random()*40+'%';h.style.animationDelay=i*.09+'s';stage.appendChild(h);setTimeout(()=>h.remove(),2200)}}
+$('pet').onclick=pet;$('gift').onclick=gift;
+
+let rot=-.45,vel=0,down=null;
+const cv=ren.domElement,ray=new T.Raycaster();
+cv.onpointerdown=e=>{down={x:e.clientX,sx:e.clientX,sy:e.clientY};vel=0;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!down)return;vel=(e.clientX-down.x)*.01;rot+=vel;down.x=e.clientX};
+cv.onpointerup=e=>{if(dog&&down&&Math.hypot(e.clientX-down.sx,e.clientY-down.sy)<8){const q=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-q.left)/q.width*2-1,y:1-(e.clientY-q.top)/q.height*2},camera);if(ray.intersectObject(dog.g,true).length)$('pet').click()}down=null};
+cv.onpointercancel=()=>down=null;
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h);camera.aspect=w/h;const k=Math.max(1,.95*h/w);camera.position.set(0,1.2+2.1*k,8.3*k);camera.lookAt(0,1.1,0);camera.updateProjectionMatrix()}
+new ResizeObserver(size).observe(stage);size();
+const clock=new T.Clock();
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,k=dt*60;
+if(!down){rot+=vel;vel*=.93}world.rotation.y=rot;
+happy=Math.max(0,happy-dt);
+if(dog){const j=Math.min(1,happy),sq=Math.sin(happy*16)*.07*j+Math.sin(t*2.6)*.006,a=dog.s;
+dog.g.position.y=Math.abs(Math.sin(happy*8))*.22*j;dog.g.scale.set(a*(1-sq*.6),a*(1+sq),a*(1-sq*.6));
+dog.u.uT.value=Math.sin(t*(happy?17:3.2))*(happy?.6:.18);
+dog.u.uH.value=Math.sin(t*1.1)*.045+Math.sin(happy*5)*.14*j;
+if(!(t<dog.nb)){dog.bs=t;dog.nb=t+(Math.random()<.2?.34:1.8+Math.random()*3)}
+const ph=(t-dog.bs)/.24;dog.ha=(dog.ha||0)+((happy>.35?1:0)-(dog.ha||0))*Math.min(1,dt*14);
+dog.u.uB.value=Math.max(ph<1?Math.min(1,Math.sin(ph*Math.PI)*1.2):0,dog.ha);
+dog.u.uS.value=.3-.8*dog.ha}
+camera.zoom=1-.4*Math.pow(1-Math.min(1,t/1.4),3);camera.updateProjectionMatrix();
+for(const o of gifts){if(o.position.y>0||o.userData.v){o.userData.v-=.012*k;o.position.y+=o.userData.v*k;if(o.position.y<=0){o.position.y=0;o.userData.v=o.userData.v<-.06?-o.userData.v*.4:0}}}
+ren.render(scene,camera)})();
+}catch(e){$('msg').textContent='No se pudo cargar el patio 3D. Recarga la página o prueba en otro navegador.'}
+</script>
+<script src="juego.js"></script>
+</body>
+</html>
