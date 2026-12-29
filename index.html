@@ -87,8 +87,8 @@ c.vertexShader='uniform float uH,uL;attribute float fk;varying vec3 vP;varying f
 c.fragmentShader='uniform float uH;varying vec3 vP;varying float vK;\n'+c.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vK<.15||fract(sin(dot(floor(vP*75.),vec3(12.9898,78.233,37.719)))*43758.5453)<uH*.9)discard;diffuseColor.rgb*=.88+.32*uH;');};return f}))){
 const o=new T.Mesh(m.geometry,f);o.receiveShadow=true;m.add(o)}return m}
 // nombre:[modelo,alto,giro,cola z,cola y,cuello y,tono del ladrido]
-const B={Salchicha:['salchicha',2.2,-.65,.15,.24,.4,470],Rottweiler:['rodwiller',2.55,0,.16,.27,.45,330],Husky:['husky',2.6,0,.22,.11,.46,420],Chihuahua:['chihuahua',2.35,0,.18,.33,.49,680],Bulldog:['bulldog_ingles',2.45,0,.15,.2,.45,270],Pug:['pug',2.4,0,.18,.3,.43,390]};
-const EY={"salchicha":[[-0.177,0.619,0.352,0.023,0.031,"#d25217"],[-0.02,0.634,0.43,0.031,0.034,"#d25116"]],"rodwiller":[[-0.12,0.721,0.386,0.044,0.043,"#140e13"],[0.125,0.721,0.384,0.044,0.043,"#120d11"]],"husky":[[-0.114,0.671,0.371,0.044,0.045,"#e1e0e0"],[0.118,0.671,0.37,0.044,0.045,"#e1dfe0"]],"chihuahua":[[-0.118,0.653,0.366,0.044,0.041,"#c79d81"],[0.118,0.653,0.365,0.044,0.041,"#c9a082"]],"bulldog_ingles":[[-0.12,0.736,0.395,0.044,0.045,"#c78d60"],[0.129,0.734,0.394,0.044,0.045,"#c18559"]],"pug":[[-0.125,0.743,0.39,0.052,0.054,"#5a3927"],[0.127,0.734,0.391,0.049,0.052,"#5f3e2a"]]};
+const B={Salchicha:['salchicha',2.2,-.65,.15,.24,.4,470],Rottweiler:['rodwiller',2.55,0,.16,.25,.45,330],Husky:['husky',2.6,0,.16,.25,.46,420],Chihuahua:['chihuahua',2.35,0,.18,.33,.49,680],Bulldog:['bulldog_ingles',2.45,0,.16,.25,.45,270],Pug:['pug',2.4,0,.18,.3,.43,390]};
+const EY={"salchicha":[[-0.177,0.619,0.352,0.023,0.031,"#d25217"],[-0.02,0.634,0.43,0.031,0.034,"#d25116"]],"rodwiller":[[-0.118,0.724,0.41,0.045,0.045,"#181112"],[0.118,0.724,0.406,0.045,0.045,"#181112"]],"husky":[[-0.108,0.71,0.384,0.044,0.044,"#b5acad"],[0.108,0.71,0.38,0.044,0.044,"#d4cecd"]],"chihuahua":[[-0.118,0.653,0.366,0.044,0.041,"#c79d81"],[0.118,0.653,0.365,0.044,0.041,"#c9a082"]],"bulldog_ingles":[[-0.129,0.756,0.374,0.048,0.048,"#b87e59"],[0.129,0.756,0.376,0.048,0.048,"#bc8459"]],"pug":[[-0.125,0.743,0.39,0.052,0.054,"#5a3927"],[0.127,0.734,0.391,0.049,0.052,"#5f3e2a"]]};
 const TL=new T.TextureLoader(),tex=(u,c)=>{const t=TL.load(u);t.flipY=false;t.anisotropy=8;if(c)t.encoding=T.sRGBEncoding;return t};
 const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 function build(n){const[k,H,yaw,zt,ty,ny,hz]=B[n],d=DATA[k],c=d.n,b=Uint8Array.from(atob(d.g),x=>x.charCodeAt(0)).buffer,geo=new T.BufferGeometry(),at=(n,a,z,norm)=>geo.setAttribute(n,new T.BufferAttribute(a,z,norm));
@@ -121,7 +121,8 @@ vec3 ln=dot(eC[i],vec3(.33))<.06?eC[i]*2.5+.03:eC[i]*.18;
 diffuseColor.rgb=mix(diffuseColor.rgb,ln,(1.-smoothstep(.07,.15,abs(q.y-up)))*smoothstep(.95,.75,abs(q.x))*a);}}`);};
 const mesh=new T.Mesh(geo,m),g=new T.Group();mesh.castShadow=mesh.receiveShadow=true;g.add(mesh);
 g.scale.setScalar(H/h);return{g,u,s:H/h,hz}}
-let AC;function woof(f){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();for(const d of[0,.17]){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.type='triangle';o.frequency.setValueAtTime(f*1.3,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+.12);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.15)}}catch(e){}}
+let AC;function woof(f){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const n=(a,b,d,l,v,y,q)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.type=y;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+l);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+l);let s=o;if(q){s=AC.createBiquadFilter();s.type='bandpass';s.frequency.value=q;o.connect(s)}s.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+l)};
+if(f==900)[1319,1760,2093,2637,3136].forEach((z,i)=>n(z,z*1.01,i*.06,.35,.07,'sine'));else if(f>=700)n(500,900,0,.09,.12,'sine');else for(const d of[0,.19]){n(f*1.7,f*.8,d,.13,.5,'sawtooth',f*2.5);n(f*.9,f*.5,d,.14,.2,'triangle')}}catch(e){}}
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.1,100);
 const ren=new T.WebGLRenderer({antialias:true,alpha:true});
 ren.outputEncoding=T.sRGBEncoding;ren.setPixelRatio(Math.min(devicePixelRatio,1.75));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
@@ -171,7 +172,7 @@ p=>{cyl(p,0xffc4d3,.3,.3,.26,.13);ring(p,.27,.06,0xfff5f7,[0,.26,0]);cyl(p,0xfff
 p=>{const o=present.clone();o.position.y=.21;p.add(o);for(const s of[-1,1])ball(p,0xffd66b,[s*.09,.45,0],[.1,.06,.065])}];
 const gifts=[];let count=0,dog,happy=0;
 const note=()=>{if($('msg').textContent.startsWith('Prep'))$('msg').textContent='Toca a tu perrito'},old=()=>$('msg').textContent=count+' regalos. Gira el patio y toca a tu perrito';
-function gift(k){if(gifts.length>=15)world.remove(gifts.shift());const t=new T.Group();toys[k](t);
+function gift(k){happy=1.6;if(gifts.length>=15)world.remove(gifts.shift());const t=new T.Group();toys[k](t);
 let a=.6+count*2.4;if(Math.abs(a%(2*Math.PI)-3.93)<.5)a+=1;const d=1.95+(count%3)*.3;
 t.position.set(Math.sin(a)*d,3.5,Math.cos(a)*d);t.rotation.y=a;t.userData.v=0;world.add(t);gifts.push(t);count++;note()}
 
@@ -189,7 +190,7 @@ cv.onpointerdown=e=>{down={x:e.clientX,sx:e.clientX,sy:e.clientY};vel=0;cv.setPo
 cv.onpointermove=e=>{if(!down)return;vel=(e.clientX-down.x)*.01;rot+=vel;down.x=e.clientX};
 cv.onpointerup=e=>{if(dog&&down&&Math.hypot(e.clientX-down.sx,e.clientY-down.sy)<8){const q=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-q.left)/q.width*2-1,y:1-(e.clientY-q.top)/q.height*2},camera);if(ray.intersectObject(dog.g,true).length)$('pet').click()}down=null};
 cv.onpointercancel=()=>down=null;
-function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h);camera.aspect=w/h;const k=Math.max(1,.95*h/w);camera.position.set(0,1.2+2.1*k,8.3*k);camera.lookAt(0,1.1,0);camera.updateProjectionMatrix()}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h);camera.aspect=w/h;const k=Math.max(1,.95*h/w);camera.position.set(0,1.2+3.2*k,11.2*k);camera.lookAt(0,.8,0);camera.updateProjectionMatrix()}
 new ResizeObserver(size).observe(stage);size();
 const clock=new T.Clock();
 (function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,k=dt*60;
