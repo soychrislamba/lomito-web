@@ -27,6 +27,8 @@ button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
 button{transition:transform .12s}button:active{transform:translateY(3px) scale(.95)}
 dialog{margin:auto auto 8px;border:0;border-radius:24px;background:var(--card);color:var(--ink);width:min(92vw,380px);max-height:88vh;text-align:center}dialog::backdrop{background:#0004}dialog button{display:block;width:100%;margin-top:8px;background:var(--b)}dialog .row button{width:auto}input,textarea{box-sizing:border-box;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:2px solid var(--b);font:inherit}#chip{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;background:var(--card);padding:4px 12px;border-radius:99px;font-weight:800}.cafe{display:block;margin-top:10px;color:var(--ink);font-size:.9rem}.big{font-size:1.6rem;letter-spacing:2px;user-select:all}[hidden]{display:none!important}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid button{width:auto;margin:0;padding:4px;border-radius:16px;font-size:.85rem}.grid img{width:100%}small{display:block}.big3{width:60%}.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.days span{background:var(--b);border-radius:12px;padding:6px;font-size:.75rem}.days b{display:block;font-size:1.2rem}.days .ok{opacity:.5}.days .now{background:#ffc94a;color:#47312a}progress{width:100%;accent-color:#ee7d5e}#hud{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:10px;display:flex;gap:6px}.pulse{animation:pu .8s infinite alternate}@keyframes pu{to{transform:scale(1.18)}}.cf{position:absolute;top:0;pointer-events:none;animation:fall 1.6s ease-in both}@keyframes fall{to{transform:translateY(60vh) rotate(500deg);opacity:0}}
+.env{display:block;font-size:2.4rem}.huge{font-size:1.5rem;font-weight:800;overflow-wrap:anywhere}dialog button.chip2{display:inline-block;width:auto;font-size:.8rem;padding:4px 10px;margin:4px 2px 0}
+.sobre{position:relative;margin:70px 0 8px;background:#ff8fab;border-radius:16px;padding:10px;perspective:600px}.sobre i{position:absolute;top:0;left:0;right:0;height:64px;background:#ff5f8f;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:flap .6s .3s forwards}.carta{background:#fffaf0;color:#47312a;border-radius:12px;padding:40px 12px 24px;font-size:1.4rem;font-weight:800;overflow-wrap:anywhere;animation:up .7s .8s both}@keyframes flap{to{transform:rotateX(180deg)}}@keyframes up{from{transform:translateY(50px) scale(.8);opacity:0}}
 </style>
 <body>
 <h1>Lomito</h1>
@@ -37,7 +39,7 @@ dialog{margin:auto auto 8px;border:0;border-radius:24px;background:var(--card);c
 <div class="row"><button class="act" id="pet">Consentir</button><button class="act" id="gift">Regalar</button></div>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="perros.js"></script>
+<script charset="utf-8" src="perros.js"></script>
 <script>
 const $=i=>document.getElementById(i),stage=$('stage');
 try{
@@ -181,7 +183,7 @@ const list=$('breeds'),cache={};
 function pick(n){for(const b of list.children)b.setAttribute('aria-pressed',b.textContent===n);$('msg').textContent='Preparando a tu perrito…';
 setTimeout(()=>{if(dog)world.remove(dog.g);dog=cache[n]||(cache[n]=build(n));world.add(dog.g);note()},40)}
 for(const n in B){const b=document.createElement('button');b.textContent=n;b.onclick=()=>pick(n);list.appendChild(b)}
-window.K3={T,world,add,ball,mat,toys,house,scene,ren,gr,sun};window.L={pick,pet,woof,floor(a){gifts.splice(0).forEach(o=>world.remove(o));count=0;[...a].reverse().forEach(gift)},shot(){ren.render(scene,camera);return ren.domElement}};pick('Husky');
+window.K3={camera,T,world,add,ball,mat,toys,house,scene,ren,gr,sun};window.L={pick,pet,woof,floor(a){gifts.splice(0).forEach(o=>world.remove(o));count=0;[...a].reverse().forEach(gift)},shot(){ren.render(scene,camera);return ren.domElement}};pick('Husky');
 function pet(){if(dog)woof(dog.hz);happy=1.6;for(let i=0;i<6;i++){const h=document.createElement('span');h.className='heart';h.textContent='♥';h.style.left=30+Math.random()*40+'%';h.style.animationDelay=i*.09+'s';stage.appendChild(h);setTimeout(()=>h.remove(),2200)}}
 $('pet').onclick=pet;$('gift').onclick=gift;
 
@@ -210,7 +212,7 @@ for(const o of gifts){if(o.position.y>0||o.userData.v){o.userData.v-=.012*k;o.po
 ren.render(scene,camera)})();
 }catch(e){$('msg').textContent='No se pudo cargar el patio 3D. Recarga la página o prueba en otro navegador.'}
 </script>
-<script src="mas.js"></script>
-<script src="juego.js"></script>
+<script charset="utf-8" src="mas.js"></script>
+<script charset="utf-8" src="juego.js"></script>
 </body>
 </html>
