@@ -89,4 +89,7 @@ else if(s<1.6){if(!ran){ran=true;K3.cheer()}const k=Math.min(1,(s-.6)/.9);g.posi
 else{const k=Math.min(1,(s-1.6)/1.1),px=tx*.75*(1-k),pz=tz*.75*(1-k),ry=k<.85?an+Math.PI:0;g.position.x=px;g.position.z=pz;g.rotation.y=ry;ball2.position.set(px+Math.sin(ry)*d.s*.55,d.s*.6,pz+Math.cos(ry)*d.s*.55)}
 requestAnimationFrame(step)})()}
 const pb=document.createElement('button');pb.id='play';pb.setAttribute('aria-label','Lanzar la pelota');pb.onclick=traer;document.getElementById('stage').append(pb);
-window.M3={foto,apply:S=>{apply(S);party(S)},thumbs,confetti}})();
+let spinId;
+function studio(on){window.studio=on;document.body.classList.toggle('studio',on);cancelAnimationFrame(spinId);pb.hidden=on;
+if(on){L.floor([]);apply({gifts:0});party({week:0,folks:0});house.visible=false;K3.turn(.35);(function s(){K3.spin();spinId=requestAnimationFrame(s)})()}else{house.visible=true;K3.turn(0)}K3.size()}
+window.M3={studio,foto,apply:S=>{apply(S);party(S)},thumbs,confetti}})();

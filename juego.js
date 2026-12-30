@@ -15,14 +15,19 @@ async function load(){S=await rpc('patio',{p_slug:slug,p_code:get('lc')});Object
 chip.hidden=S.bones==null;chip.textContent='🦴 '+S.bones;document.querySelector('h1').textContent=S.mine?S.name:'El patio de '+S.name;
 say(`🎁 ${S.gifts}   👥 ${S.people}   🐾 ${S.pets}`);$('breeds').hidden=true;bar.innerHTML='';
 if(S.mine){btn('📸 Presumir mi patio',share);btn('💌 Mis notas ('+S.notes.filter(n=>n.who!=='Tú').length+')',notes);btn('🔑 Mi código',()=>code(get('lc')))}
-else btn(get('lc')?'Ir a mi patio':'Quiero mi lomito',()=>get('lc')?location.search='':create())}
+else btn(get('lc')?'Ir a mi patio':'Quiero mi lomito',()=>get('lc')?location.search='':create());if(!S.mine&&!get('lc'))btn('Ya tengo cuenta',()=>login(()=>D.close()))}
 function code(c){show(`<h2>Tu código secreto</h2><p class="big">${esc(c)}</p><p>Guárdalo: es la única forma de volver a tu perrito desde otro teléfono. No lo compartas.</p>`,[['Copiar código',()=>navigator.clipboard.writeText(c)],['Ya lo guardé',()=>D.close()]])}
-function create(){let breed='Husky';$('breeds').hidden=false;
-show('<h2>Adopta a tu lomito</h2><div class="row" id="br"></div><input id="nm" maxlength="16" placeholder="¿Cómo se llama?">',[['Adoptar',()=>run(async()=>{const r=await rpc('create_dog',{p_name:$('nm').value,p_breed:breed});put('lc',r.code);slug=null;history.replaceState(0,'',location.pathname);await load();code(r.code)})]]);
-for(const b of $('breeds').children){const c=document.createElement('button');c.textContent=b.textContent;c.onclick=()=>{breed=c.textContent;L.pick(breed);for(const x of $('br').children)x.setAttribute('aria-pressed',x===c)};$('br').append(c)}$('breeds').hidden=true}
-function welcome(){show(`<h2>Lomito</h2><p>Un perrito, un patio y la gente que te quiere.</p>`,[['Crear mi perrito',create],['Tengo un código',()=>show('<h2>Vuelve con tu perrito</h2><input id="cd" placeholder="Tu código" autocapitalize="characters">',[['Entrar',()=>run(async()=>{const old=get('lc');put('lc',$('cd').value.trim());try{slug=null;await load();D.close()}catch(e){put('lc',old||'');throw e}})],['Volver',welcome]])]]);D.insertAdjacentHTML('beforeend',cafe)}
+function create(){let breed='Husky';if(D.open)D.close();M3.studio(true);L.pick(breed);document.querySelector('h1').textContent='Elige tu lomito';
+const P=document.createElement('div');P.id='studio';P.innerHTML='<small>↔ Gíralo con el dedo</small><div class="row"></div><input id="nm" maxlength="16" placeholder="¿Cómo se llama?"><div class="row"></div>';
+const[,list,,acts]=P.children,add=(box,t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;box.append(b);return b},done=()=>{P.remove();M3.studio(false)};
+for(const o of $('breeds').children){const c=add(list,o.textContent,()=>{breed=c.textContent;L.pick(breed);for(const x of list.children)x.setAttribute('aria-pressed',x===c)});c.setAttribute('aria-pressed',c.textContent===breed)}
+add(acts,'Volver',()=>{done();if(slug||get('lc'))run(load);else welcome()});
+add(acts,'Adoptar',()=>run(async()=>{const r=await rpc('create_dog',{p_name:$('nm').value,p_breed:breed});done();put('lc',r.code);slug=null;history.replaceState(0,'',location.pathname);await load();code(r.code)}),'act');
+document.querySelector('footer').append(P)}
+function login(back){show('<h2>Entra con tu código</h2><input id="cd" placeholder="Tu código" autocapitalize="characters" autocomplete="off">',[['Entrar',()=>run(async()=>{const v=$('cd').value.trim();await rpc('patio',{p_slug:null,p_code:v});put('lc',v);await load();D.close()})],['Volver',back]])}
+function welcome(){show(`<h2>Lomito</h2><p>Un perrito, un patio y la gente que te quiere.</p>`,[['Crear mi perrito',create],['Tengo un código',()=>login(welcome)]]);D.insertAdjacentHTML('beforeend',cafe)}
 const send=(item,who,note)=>run(async()=>{const r=await rpc('visit',{p_slug:S.slug,p_device:dev,p_who:who,p_item:item,p_note:note,p_code:get('lc')});if(item<0){if(r.earned){S.bones+=r.earned;bones();say('+'+r.earned+' 🦴')}return}D.close();await load();L.woof(900);say(`¡${I[item]} entregado!`+(note?' La nota se abre el viernes.':'')+(r.earned?` Ganaste ${r.earned} huesitos.`:''))});
-$('pet').onclick=()=>{L.pet();if(S&&S.mine)run(mimo);if(S&&!S.mine){say(S.name+' movió la colita. Tu caricia de hoy quedó guardada 🐾');send(-1,get('ln'),null)}};
+$('pet').onclick=()=>{L.pet();if(window.studio)return;if(S&&S.mine)run(mimo);if(S&&!S.mine){say(S.name+' movió la colita. Tu caricia de hoy quedó guardada 🐾');send(-1,get('ln'),null)}};
 $('gift').onclick=()=>shop();
 const close=()=>D.close(),bones=()=>chip.textContent='🦴 '+S.bones,H=document.createElement('div');H.id='hud';document.body.append(H);
 function card(box,i,txt,f){const c=document.createElement('button');c.innerHTML=`<img src="${M3.thumbs()[i]}" alt="">${I[i]}<small>${txt}</small>`;c.onclick=f;box.append(c)}
@@ -47,5 +52,5 @@ c.onclick=()=>{if(!o)return;show(`<h2>${esc(n.who)}</h2><div class="sobre"><div 
 function share(n){const c=M3.foto(S,n&&n.note?n:null);
 c.toBlob(b=>{const f=new File([b],'mi-lomito.png',{type:'image/png'}),url=URL.createObjectURL(b);
 show(`<h2>¡Presúmelo!</h2><img src="${url}" alt="Tu patio" style="max-height:45vh;max-width:100%">`,[['Compartir imagen',()=>navigator.canShare?.({files:[f]})?navigator.share({files:[f]}).catch(()=>{}):Object.assign(document.createElement('a'),{href:url,download:f.name}).click()],['Copiar mi link',()=>navigator.clipboard.writeText(link())],['Cerrar',()=>D.close()]]);D.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})})}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&!D.open)run(load)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&!D.open&&!window.studio)run(load)});
 if(slug||get('lc'))run(load).then(()=>{if(!S)welcome()});else welcome()})();
