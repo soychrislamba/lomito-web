@@ -32,6 +32,7 @@ dialog{margin:auto auto 8px;border:0;border-radius:24px;background:var(--card);c
 .sobre{position:relative;margin:70px 0 8px;background:#ff8fab;border-radius:16px;padding:10px;perspective:600px}.sobre i{position:absolute;top:0;left:0;right:0;height:64px;background:#ff5f8f;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:flap .6s .3s forwards}.carta{background:#fffaf0;color:#47312a;border-radius:12px;padding:40px 12px 24px;font-size:1.4rem;font-weight:800;overflow-wrap:anywhere;animation:up .7s .8s both}@keyframes flap{to{transform:rotateX(180deg)}}@keyframes up{from{transform:translateY(50px) scale(.8);opacity:0}}
 #play{position:absolute;right:12px;bottom:8px;z-index:3;width:58px;height:58px;flex:none;padding:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#efff8a,#b4d62c)}#play::before{content:'';position:absolute;inset:9px -34px 9px 30px;border:3px solid #fff;border-radius:50%}#play::after{content:'';position:absolute;inset:9px 30px 9px -34px;border:3px solid #fff;border-radius:50%}
 h1{padding:0 72px;overflow-wrap:anywhere}body.studio footer>:not(#studio),body.studio #chip,body.studio #hud{display:none!important}#studio small{font-weight:600;opacity:.7}#studio input{max-width:340px;font-size:16px}#studio .act{flex:0 1 200px}
+.pals button{display:flex;align-items:center;gap:12px;text-align:left;padding:6px 12px 6px 6px}.pals img{width:48px;height:48px;border-radius:50%;background:#f3e7da}#oro{position:absolute;width:88px;height:88px;flex:none;padding:0;background:none;box-shadow:none;z-index:5;transform:translate(-50%,-50%)}#oro:active{transform:translate(-50%,-50%) scale(.9)}#oro i{position:absolute;left:18px;right:18px;bottom:0;height:4px;border-radius:2px;background:#ffc531;transform-origin:left;animation:t25 25s linear forwards}@keyframes t25{to{transform:scaleX(0)}}
 </style>
 <body>
 <h1>Lomito</h1>
@@ -217,5 +218,6 @@ ren.render(scene,camera)})();
 </script>
 <script charset="utf-8" src="mas.js"></script>
 <script charset="utf-8" src="juego.js"></script>
+<script charset="utf-8" src="extras.js"></script>
 </body>
 </html>

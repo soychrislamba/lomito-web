@@ -11,7 +11,7 @@ async function rpc(f,a){let r;try{r=await fetch(API+f,{method:'POST',headers:{ap
 async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){say(e.message);const m=D.querySelector('.err');if(m)m.textContent=e.message}busy=false}
 function show(h,btns=[]){D.innerHTML=h+'<p class="err" role="alert"></p>';for(const[t,f]of btns){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{L.woof(700);f()};D.append(b)}if(!D.open)D.showModal()}
 const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;bar.append(b)};
-async function load(){S=await rpc('patio',{p_slug:slug,p_code:get('lc')});Object.assign(S,await rpc('extra',{p_slug:slug,p_code:get('lc'),p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone}));L.pick(S.breed);L.floor(S.floor);M3.apply(S);hud();if(S.mine)news();
+async function load(){S=await rpc('patio',{p_slug:slug,p_code:get('lc')});Object.assign(S,await rpc('extra',{p_slug:slug,p_code:get('lc'),p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone}));L.pick(S.breed);L.floor(S.floor);M3.apply(S);hud();setTimeout(()=>window.X&&X.loaded(S,bar));if(S.mine)news();
 chip.hidden=S.bones==null;chip.textContent='🦴 '+S.bones;document.querySelector('h1').textContent=S.mine?S.name:'El patio de '+S.name;
 say(`🎁 ${S.gifts}   👥 ${S.people}   🐾 ${S.pets}`);$('breeds').hidden=true;bar.innerHTML='';
 if(S.mine){btn('📸 Presumir mi patio',share);btn('💌 Mis notas ('+S.notes.filter(n=>n.who!=='Tú').length+')',notes);btn('🔑 Mi código',()=>code(get('lc')))}
@@ -52,5 +52,6 @@ c.onclick=()=>{if(!o)return;show(`<h2>${esc(n.who)}</h2><div class="sobre"><div 
 function share(n){const c=M3.foto(S,n&&n.note?n:null);
 c.toBlob(b=>{const f=new File([b],'mi-lomito.png',{type:'image/png'}),url=URL.createObjectURL(b);
 show(`<h2>¡Presúmelo!</h2><img src="${url}" alt="Tu patio" style="max-height:45vh;max-width:100%">`,[['Compartir imagen',()=>navigator.canShare?.({files:[f]})?navigator.share({files:[f]}).catch(()=>{}):Object.assign(document.createElement('a'),{href:url,download:f.name}).click()],['Copiar mi link',()=>navigator.clipboard.writeText(link())],['Cerrar',()=>D.close()]]);D.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})})}
+window.J={rpc,get,put,show,D,chip,get S(){return S}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&!D.open&&!window.studio)run(load)});
 if(slug||get('lc'))run(load).then(()=>{if(!S)welcome()});else welcome()})();
